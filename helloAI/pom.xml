@@ -11,8 +11,8 @@
 	<groupId>com.aistudio.helloai</groupId>
 	<artifactId>helloAI</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+    <name>helloAI</name>
+    <description>Provider-agnostic Spring AI chat service — swaps between Gemini (hosted) and Ollama (local)</description>
 	<url/>
 	<licenses>
 		<license/>
