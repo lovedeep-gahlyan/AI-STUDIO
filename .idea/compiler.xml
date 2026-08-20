@@ -6,9 +6,10 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="helloAI" />
+        <module name="rag" />
         <module name="chatmemory" />
         <module name="RequestResponse" />
+        <module name="helloAI" />
       </profile>
     </annotationProcessing>
   </component>
@@ -17,6 +18,7 @@
       <module name="RequestResponse" options="-parameters" />
       <module name="chatmemory" options="-parameters" />
       <module name="helloAI" options="-parameters" />
+      <module name="rag" options="-parameters" />
     </option>
   </component>
 </project>
