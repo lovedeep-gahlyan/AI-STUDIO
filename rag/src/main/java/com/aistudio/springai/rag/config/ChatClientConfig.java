@@ -35,6 +35,7 @@
 package com.aistudio.springai.rag.config;
 
 import com.aistudio.springai.rag.rag.PIIMaskingDocumentPostProcessor;
+import org.springframework.ai.chat.cache.semantic.SemanticCacheAdvisor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
@@ -63,20 +64,20 @@ public class ChatClientConfig {
     }
 
     @Bean
-    public ChatClient geminiChatClient(GoogleGenAiChatModel chatModel, ChatMemory chatMemory, RetrievalAugmentationAdvisor geminiRetrievalAugmentationAdvisor) {
+    public ChatClient geminiChatClient(GoogleGenAiChatModel chatModel, ChatMemory chatMemory, RetrievalAugmentationAdvisor geminiRetrievalAugmentationAdvisor, SemanticCacheAdvisor semanticCacheAdvisor) {
         Advisor memoryAdvisor = MessageChatMemoryAdvisor.builder(chatMemory).build();
         Advisor loggerAdvisor = new SimpleLoggerAdvisor();
         return ChatClient.builder(chatModel)
-                .defaultAdvisors(List.of(memoryAdvisor, loggerAdvisor, geminiRetrievalAugmentationAdvisor))
+                .defaultAdvisors(List.of(memoryAdvisor, loggerAdvisor, geminiRetrievalAugmentationAdvisor, semanticCacheAdvisor))
                 .build();
     }
 
     @Bean
-    public ChatClient ollamaChatClient(OllamaChatModel chatModel, ChatMemory chatMemory, RetrievalAugmentationAdvisor ollamaRetrievalAugmentationAdvisor) {
+    public ChatClient ollamaChatClient(OllamaChatModel chatModel, ChatMemory chatMemory, RetrievalAugmentationAdvisor ollamaRetrievalAugmentationAdvisor, SemanticCacheAdvisor semanticCacheAdvisor) {
         Advisor memoryAdvisor = MessageChatMemoryAdvisor.builder(chatMemory).build();
         Advisor loggerAdvisor = new SimpleLoggerAdvisor();
         return ChatClient.builder(chatModel)
-                .defaultAdvisors(List.of(memoryAdvisor, loggerAdvisor, ollamaRetrievalAugmentationAdvisor))
+                .defaultAdvisors(List.of(memoryAdvisor, loggerAdvisor, ollamaRetrievalAugmentationAdvisor,semanticCacheAdvisor))
                 .build();
     }
 
