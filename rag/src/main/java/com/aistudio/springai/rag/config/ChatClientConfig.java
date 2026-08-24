@@ -34,6 +34,7 @@
 
 package com.aistudio.springai.rag.config;
 
+import com.aistudio.springai.rag.rag.PIIMaskingDocumentPostProcessor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
@@ -44,6 +45,7 @@ import org.springframework.ai.chat.memory.repository.jdbc.JdbcChatMemoryReposito
 import org.springframework.ai.google.genai.GoogleGenAiChatModel;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
+import org.springframework.ai.rag.preretrieval.query.transformation.TranslationQueryTransformer;
 import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.context.annotation.Bean;
@@ -61,28 +63,59 @@ public class ChatClientConfig {
     }
 
     @Bean
-    public ChatClient geminiChatClient(GoogleGenAiChatModel chatModel, ChatMemory chatMemory, RetrievalAugmentationAdvisor retrievalAugmentationAdvisor) {
+    public ChatClient geminiChatClient(GoogleGenAiChatModel chatModel, ChatMemory chatMemory, RetrievalAugmentationAdvisor geminiRetrievalAugmentationAdvisor) {
         Advisor memoryAdvisor = MessageChatMemoryAdvisor.builder(chatMemory).build();
         Advisor loggerAdvisor = new SimpleLoggerAdvisor();
         return ChatClient.builder(chatModel)
-                .defaultAdvisors(List.of(memoryAdvisor, loggerAdvisor, retrievalAugmentationAdvisor))
+                .defaultAdvisors(List.of(memoryAdvisor, loggerAdvisor, geminiRetrievalAugmentationAdvisor))
                 .build();
     }
 
     @Bean
-    public ChatClient ollamaChatClient(OllamaChatModel chatModel, ChatMemory chatMemory, RetrievalAugmentationAdvisor retrievalAugmentationAdvisor) {
+    public ChatClient ollamaChatClient(OllamaChatModel chatModel, ChatMemory chatMemory, RetrievalAugmentationAdvisor ollamaRetrievalAugmentationAdvisor) {
         Advisor memoryAdvisor = MessageChatMemoryAdvisor.builder(chatMemory).build();
         Advisor loggerAdvisor = new SimpleLoggerAdvisor();
         return ChatClient.builder(chatModel)
-                .defaultAdvisors(List.of(memoryAdvisor, loggerAdvisor, retrievalAugmentationAdvisor))
+                .defaultAdvisors(List.of(memoryAdvisor, loggerAdvisor, ollamaRetrievalAugmentationAdvisor))
                 .build();
     }
 
     @Bean
-    RetrievalAugmentationAdvisor retrievalAugmentationAdvisor(VectorStore vectorStore){
-        return RetrievalAugmentationAdvisor.builder().documentRetriever(
-                VectorStoreDocumentRetriever.builder().vectorStore(vectorStore)
-                        .topK(3).similarityThreshold(0.5).build()
-        ).build();
+    RetrievalAugmentationAdvisor geminiRetrievalAugmentationAdvisor(VectorStore vectorStore,
+                                                                    GoogleGenAiChatModel chatModel) {
+        var translationQueryTransformer = TranslationQueryTransformer.builder()
+                .chatClientBuilder(ChatClient.builder(chatModel))
+                .targetLanguage("english")
+                .build();
+
+        return RetrievalAugmentationAdvisor.builder()
+                .queryTransformers(translationQueryTransformer)
+                .documentRetriever(VectorStoreDocumentRetriever.builder()
+                        .vectorStore(vectorStore)
+                        .topK(3)
+                        .similarityThreshold(0.5)
+                        .build())
+                .documentPostProcessors(PIIMaskingDocumentPostProcessor.builder())
+                .build();
     }
+
+    @Bean
+    RetrievalAugmentationAdvisor ollamaRetrievalAugmentationAdvisor(VectorStore vectorStore,
+                                                                    OllamaChatModel chatModel) {
+        var translationQueryTransformer = TranslationQueryTransformer.builder()
+                .chatClientBuilder(ChatClient.builder(chatModel))
+                .targetLanguage("english")
+                .build();
+
+        return RetrievalAugmentationAdvisor.builder()
+                .queryTransformers(translationQueryTransformer)
+                .documentRetriever(VectorStoreDocumentRetriever.builder()
+                        .vectorStore(vectorStore)
+                        .topK(3)
+                        .similarityThreshold(0.5)
+                        .build())
+                .documentPostProcessors(PIIMaskingDocumentPostProcessor.builder())
+                .build();
+    }
+
 }

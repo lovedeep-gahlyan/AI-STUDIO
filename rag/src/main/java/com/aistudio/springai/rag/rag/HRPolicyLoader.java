@@ -28,7 +28,7 @@ public class HRPolicyLoader {
     public void loadPdf(){
         TikaDocumentReader tikaDocumentReader = new TikaDocumentReader(policyFile);
         List<Document> docs = tikaDocumentReader.get();
-        TextSplitter textSplinter = TokenTextSplitter.builder().withChunkSize(100).withMaxNumChunks(400).build();
+        TextSplitter textSplinter = TokenTextSplitter.builder().withChunkSize(150).withMaxNumChunks(400).build();
         vectorStore.add(textSplinter.split(docs));
     }
 
