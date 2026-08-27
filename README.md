@@ -163,3 +163,15 @@ the two concerns are fully decoupled.
 4. `./mvnw spring-boot:run`
 
 ---
+---
+## RAG Web-search
+
+A second RAG mode that uses live web search instead of a vector store. Key pieces:
+- WebSearchDocumentRetriever: custom DocumentRetriever calling the Tavily search API and mapping hits -> Document (text, metadata: title,url, score).
+- Chat client bean: webSearchRAGChatClient built with RetrievalAugmentationAdvisor that uses the retriever (built via WebSearchDocumentRetriever.builder()).
+- Required env var: TAVILY_SEARCH_API (Bearer API key for https://api.tavily.com).
+- Endpoint: GET /api/rag/web-search/chat?message=... (header `username`) � uses the RAG-enabled web-search chat client.
+- Builder methods used: MessageChatMemoryAdvisor.builder(...), WebSearchDocumentRetriever.builder().restClientBuilder(...).maxResults(...).build(), RetrievalAugmentationAdvisor.builder().documentRetriever(...).build(), ChatClient.builder(...).defaultAdvisors(...).build().
+
+Quick example:
+curl -H "username: alice" "http://localhost:8080/api/rag/web-search/chat?message=What%20is%20Spring%20AI%3F"
