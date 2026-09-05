@@ -2,6 +2,7 @@
 <project version="4">
   <component name="CompilerConfiguration">
     <annotationProcessing>
+      <profile default="true" name="Default" enabled="true" />
       <profile name="Maven default annotation processors profile" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
@@ -9,9 +10,13 @@
         <module name="rag" />
         <module name="chatmemory" />
         <module name="RequestResponse" />
+        <module name="toolcalling" />
         <module name="helloAI" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="rag (1)" target="17" />
+    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
@@ -19,6 +24,8 @@
       <module name="chatmemory" options="-parameters" />
       <module name="helloAI" options="-parameters" />
       <module name="rag" options="-parameters" />
+      <module name="rag (1)" options="-parameters" />
+      <module name="toolcalling" options="-parameters" />
     </option>
   </component>
 </project>

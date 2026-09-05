@@ -8,6 +8,7 @@
         <option value="$PROJECT_DIR$/RequestResponse/pom.xml" />
         <option value="$PROJECT_DIR$/chatmemory/pom.xml" />
         <option value="$PROJECT_DIR$/rag/pom.xml" />
+        <option value="$PROJECT_DIR$/toolcalling/pom.xml" />
       </list>
     </option>
   </component>
